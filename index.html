@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>IT PortfolioOS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet"/>
+<style>
+/* ── RESET & ROOT ─────────────────────────────────────────────────── */
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --navy:#07101f;--navy2:#0b1728;--panel:#0f1e30;--panel2:#132338;--panel3:#172840;
+  --border:#1c2d44;--border2:#243550;
+  --indigo:#5c6ff5;--indigo2:#7d8ef8;--indigo-dim:rgba(92,111,245,.15);
+  --emerald:#1ec97e;--amber:#f5aa3f;--rose:#f3606b;--sky:#39b7e9;--violet:#9b6ef5;
+  --text:#dde4f0;--muted:#4e6a88;--subtle:#1e3250;--faint:#0d1a2d;
+  --sans:'Instrument Sans',system-ui,sans-serif;
+  --display:'Syne',system-ui,sans-serif;
+  --mono:'JetBrains Mono',monospace;
+  --radius:10px;--radius-lg:14px;
+  --shadow:0 4px 24px rgba(0,0,0,.35);
+}
+html,body{height:100%;background:var(--navy);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.5;overflow:hidden}
+
+/* ── SCROLLBAR ────────────────────────────────────────────────────── */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--subtle);border-radius:99px}
+
+/* ── LAYOUT ───────────────────────────────────────────────────────── */
+#app{display:flex;flex-direction:column;height:100vh}
+
+/* TOPBAR */
+#topbar{
+  display:flex;align-items:center;height:54px;
+  background:var(--navy2);border-bottom:1px solid var(--border);
+  padding:0 22px;flex-shrink:0;position:relative;z-index:100;
+  gap:0;
+}
+.logo{
+  font-family:var(--display);font-weight:900;font-size:16px;
+  letter-spacing:-.6px;color:#fff;display:flex;align-items:center;
+  gap:9px;margin-right:36px;white-space:nowrap;
+}
+.logo-chip{
+  background:var(--indigo);border-radius:5px;padding:2px 8px;
+  font-size:11px;font-weight:700;letter-spacing:.6px;color:#fff;
+}
+.nav-btn{
+  background:none;border:none;border-bottom:2px solid transparent;
+  color:var(--muted);padding:0 16px;height:54px;cursor:pointer;
+  font-family:var(--sans);font-weight:600;font-size:12.5px;
+  display:flex;align-items:center;gap:6px;letter-spacing:.2px;
+  transition:color .15s,border-color .15s;white-space:nowrap;
+}
+.nav-btn:hover{color:var(--text)}
+.nav-btn.active{color:var(--indigo2);border-bottom-color:var(--indigo)}
+.nav-icon{font-size:14px;opacity:.8}
+#topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.fy-tag{
+  font-family:var(--mono);font-size:11px;color:var(--muted);
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:5px;padding:3px 9px;
+}
+.av{
+  width:32px;height:32px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;color:#fff;flex-shrink:0;
+  font-family:var(--sans);
+}
+
+/* BODY */
+#body{display:flex;flex:1;overflow:hidden}
+#main{flex:1;overflow-y:auto;padding:22px 24px 36px}
+
+/* ── VIEWS ────────────────────────────────────────────────────────── */
+.view{display:none;flex-direction:column;gap:18px}
+.view.active{display:flex;animation:fadeUp .28s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── CARD ─────────────────────────────────────────────────────────── */
+.card{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:var(--radius-lg);overflow:hidden;
+}
+.card-hd{
+  padding:13px 18px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.card-title{font-family:var(--display);font-weight:700;font-size:13px;color:var(--text)}
+.card-sub{font-size:11px;color:var(--muted)}
+.card-bd{padding:18px}
+
+/* ── METRICS ──────────────────────────────────────────────────────── */
+.metrics{display:flex;gap:11px;flex-wrap:wrap}
+.metric{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:var(--radius);padding:15px 18px;flex:1;min-width:120px;
+  transition:border-color .2s,transform .15s;cursor:default;
+}
+.metric:hover{border-color:var(--border2);transform:translateY(-1px)}
+.m-label{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.8px;text-transform:uppercase;margin-bottom:6px}
+.m-value{font-family:var(--display);font-weight:800;font-size:23px;line-height:1}
+.m-sub{font-size:11px;color:var(--muted);margin-top:4px}
+
+/* ── TABLE ────────────────────────────────────────────────────────── */
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{
+  padding:9px 14px;text-align:left;font-size:10px;font-weight:700;
+  color:var(--muted);letter-spacing:.7px;text-transform:uppercase;
+  background:var(--navy2);border-bottom:1px solid var(--border);
+  white-space:nowrap;
+}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr.click{cursor:pointer;transition:background .12s}
+.tbl tr.click:hover td{background:var(--panel2)}
+
+/* ── BADGE ────────────────────────────────────────────────────────── */
+.badge{
+  display:inline-flex;align-items:center;
+  border-radius:4px;padding:2px 8px;
+  font-size:10px;font-weight:700;letter-spacing:.3px;
+  white-space:nowrap;
+}
+.b-active{background:rgba(30,201,126,.12);color:var(--emerald)}
+.b-planned{background:rgba(245,170,63,.12);color:var(--amber)}
+.b-hold{background:rgba(78,106,136,.15);color:var(--muted)}
+.b-completed{background:rgba(57,183,233,.12);color:var(--sky)}
+.b-inprogress{background:rgba(92,111,245,.14);color:var(--indigo2)}
+.b-skill{background:rgba(92,111,245,.12);color:var(--indigo2)}
+.b-hist{background:var(--panel2);color:var(--muted);border:1px solid var(--border)}
+
+/* ── SCORE BAR ────────────────────────────────────────────────────── */
+.sbar-wrap{display:flex;align-items:center;gap:8px;min-width:110px}
+.sbar-bg{flex:1;height:4px;background:var(--subtle);border-radius:99px;overflow:hidden}
+.sbar-fill{height:100%;border-radius:99px;transition:width .45s ease}
+.sbar-num{font-family:var(--mono);font-weight:600;font-size:12px;min-width:22px;text-align:right}
+
+/* ── AVATAR STACK ─────────────────────────────────────────────────── */
+.avstack{display:flex}
+.avstack .av{margin-left:-5px;border:2px solid var(--panel);width:26px;height:26px;font-size:9px}
+.avstack .av:first-child{margin-left:0}
+
+/* ── DETAIL ───────────────────────────────────────────────────────── */
+.det-hd{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-bottom:18px}
+.det-title{font-family:var(--display);font-weight:800;font-size:20px;color:#fff;margin-bottom:5px;line-height:1.2}
+.det-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px}
+.score-pill{background:var(--indigo);border-radius:var(--radius);padding:12px 20px;text-align:center;flex-shrink:0;box-shadow:0 0 24px rgba(92,111,245,.3)}
+.sp-label{font-size:9px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:rgba(255,255,255,.75);margin-bottom:2px}
+.sp-val{font-family:var(--display);font-weight:900;font-size:32px;color:#fff;line-height:1}
+.det-cols{display:flex;gap:16px;flex-wrap:wrap}
+.det-cols > *{flex:1;min-width:260px}
+
+/* ── EPIC ─────────────────────────────────────────────────────────── */
+.epic{border-radius:8px;padding:10px 13px;display:flex;align-items:center;gap:10px;margin-bottom:6px;transition:opacity .15s}
+.epic:hover{opacity:.85}
+.epic-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.epic-name{font-weight:600;font-size:13px;color:var(--text);flex:1}
+.epic-days{font-family:var(--mono);font-size:10.5px;color:var(--muted);white-space:nowrap}
+
+/* ── RESOURCE LIST ────────────────────────────────────────────────── */
+.res-list{display:flex;flex-direction:column;gap:8px;width:255px;flex-shrink:0;overflow-y:auto;max-height:calc(100vh - 140px);padding-right:4px}
+.res-card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:12px 13px;cursor:pointer;transition:all .15s}
+.res-card:hover{border-color:var(--border2);background:var(--panel2)}
+.res-card.sel{background:var(--indigo);border-color:var(--indigo);box-shadow:0 0 20px rgba(92,111,245,.25)}
+.res-card.sel .r-name{color:#fff}
+.res-card.sel .r-role{color:rgba(255,255,255,.6)}
+.res-card.sel .sbar-bg{background:rgba(255,255,255,.18)}
+.res-card.sel .sbar-fill{background:#fff}
+.res-card.sel .load-v{color:#a5f3fc}
+.r-name{font-weight:700;font-size:13px;color:var(--text)}
+.r-role{font-size:11px;color:var(--muted);margin-top:1px}
+.load-v{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--emerald)}
+
+/* ── CAPACITY ─────────────────────────────────────────────────────── */
+.cap-cell{text-align:center!important;font-family:var(--mono);font-size:11px;font-weight:600;padding:7px 4px!important}
+.c-ok{background:rgba(30,201,126,.07);color:var(--emerald)}
+.c-warn{background:rgba(245,170,63,.09);color:var(--amber)}
+.c-over{background:rgba(243,96,107,.09);color:var(--rose)}
+.c-nil{color:var(--subtle)}
+
+/* ── GANTT ────────────────────────────────────────────────────────── */
+.gantt-row{display:flex;align-items:center;gap:10px;margin-bottom:7px}
+.gantt-lbl{width:175px;font-size:11px;font-weight:600;color:var(--muted);text-align:right;flex-shrink:0;line-height:1.3}
+.gantt-track{flex:1;height:22px;background:var(--panel2);border-radius:99px;position:relative;overflow:hidden}
+.gantt-bar{position:absolute;height:100%;border-radius:99px;display:flex;align-items:center;padding-left:8px;transition:filter .2s;cursor:default}
+.gantt-bar:hover{filter:brightness(1.2)}
+.gantt-bar span{font-size:9.5px;font-weight:700;color:rgba(255,255,255,.9);white-space:nowrap;overflow:hidden}
+.gantt-mos{display:flex;justify-content:space-between;margin-top:5px}
+.gantt-mos span{font-size:9.5px;color:var(--muted);font-weight:600}
+
+/* ── ECONOMICS ────────────────────────────────────────────────────── */
+.roi-row{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.roi-lbl{width:195px;font-size:11px;font-weight:600;color:var(--muted);flex-shrink:0;line-height:1.3}
+.roi-bars{flex:1;display:flex;gap:3px;height:18px}
+.roi-bar{border-radius:3px;min-width:2px;transition:width .5s}
+.roi-val{font-family:var(--mono);font-weight:700;font-size:11.5px;width:70px;text-align:right;flex-shrink:0}
+.legend{display:flex;gap:14px;margin-top:10px;flex-wrap:wrap}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted)}
+.leg-dot{width:9px;height:9px;border-radius:2px;flex-shrink:0}
+
+/* ── AI CARD ──────────────────────────────────────────────────────── */
+.ai-card{
+  background:linear-gradient(135deg,rgba(92,111,245,.07),rgba(155,110,245,.05));
+  border:1px solid rgba(92,111,245,.22);border-radius:var(--radius);padding:14px 16px;
+}
+.ai-lbl{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--indigo2);letter-spacing:.3px;margin-bottom:8px}
+.ai-txt{font-size:12.5px;color:rgba(165,180,252,.8);line-height:1.6}
+.ai-txt strong{color:var(--indigo2)}
+
+/* ── BACK BTN ─────────────────────────────────────────────────────── */
+.back-btn{background:none;border:none;color:var(--indigo2);font-family:var(--sans);font-weight:700;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;padding:0;letter-spacing:.2px;transition:color .15s}
+.back-btn:hover{color:#fff}
+
+/* ── UTIL ─────────────────────────────────────────────────────────── */
+.tag{display:inline-flex;align-items:center;gap:4px;border-radius:4px;padding:2px 8px;font-size:10px;font-weight:700}
+.mono{font-family:var(--mono)}
+.sep{height:1px;background:var(--border);margin:8px 0}
+.flex-c{display:flex;align-items:center}
+.gap6{gap:6px}
+.gap8{gap:8px}
+.gap10{gap:10px}
+
+/* ── TOAST (empty state) ──────────────────────────────────────────── */
+.empty{display:flex;align-items:center;justify-content:center;height:160px;color:var(--muted);font-size:13px}
+
+/* ── STAGGER ANIM ─────────────────────────────────────────────────── */
+.stagger > *{opacity:0;animation:fadeUp .32s ease forwards}
+.stagger > *:nth-child(1){animation-delay:.04s}
+.stagger > *:nth-child(2){animation-delay:.09s}
+.stagger > *:nth-child(3){animation-delay:.14s}
+.stagger > *:nth-child(4){animation-delay:.19s}
+.stagger > *:nth-child(5){animation-delay:.24s}
+.stagger > *:nth-child(6){animation-delay:.29s}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ═══ TOPBAR ═══ -->
+  <div id="topbar">
+    <div class="logo"><span class="logo-chip">IT</span>PortfolioOS</div>
+    <button class="nav-btn active" data-view="portfolio" onclick="nav(this)">
+      <span class="nav-icon">◈</span>Portfolio
+    </button>
+    <button class="nav-btn" data-view="capacity" onclick="nav(this)">
+      <span class="nav-icon">⊞</span>Capacity
+    </button>
+    <button class="nav-btn" data-view="resources" onclick="nav(this)">
+      <span class="nav-icon">◎</span>Risorse
+    </button>
+    <button class="nav-btn" data-view="economics" onclick="nav(this)">
+      <span class="nav-icon">◇</span>Economico
+    </button>
+    <div id="topbar-right">
+      <span class="fy-tag">FY 2026</span>
+      <div class="av" style="background:var(--indigo)">DM</div>
+    </div>
+  </div>
+
+  <div id="body">
+    <div id="main">
+
+      <!-- ═══ PORTFOLIO ═══ -->
+      <div class="view active" id="view-portfolio">
+        <div class="metrics stagger" id="port-kpis"></div>
+        <div class="card">
+          <div class="card-hd">
+            <span class="card-title">Tech Roadmap — Portfolio View</span>
+            <span class="card-sub">ordinato per priority score</span>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="tbl">
+              <thead><tr>
+                <th>#</th><th>Stream</th><th>Status</th>
+                <th>Score</th><th>Valore</th><th>Costo IT</th>
+                <th>ROI</th><th>Risorse</th><th></th>
+              </tr></thead>
+              <tbody id="port-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ STREAM DETAIL ═══ -->
+      <div class="view" id="view-detail">
+        <div><button class="back-btn" onclick="backToPortfolio()">← Torna al Portfolio</button></div>
+        <div id="detail-root"></div>
+      </div>
+
+      <!-- ═══ CAPACITY ═══ -->
+      <div class="view" id="view-capacity">
+        <div class="card">
+          <div class="card-hd">
+            <span class="card-title">Capacity Overview — gg/mese per risorsa</span>
+            <span class="card-sub">🟢 ok &nbsp;🟡 alta &nbsp;🔴 overload</span>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="tbl" id="cap-table">
+              <thead><tr>
+                <th style="min-width:155px">Risorsa</th>
+                <th>Mar</th><th>Apr</th><th>Mag</th><th>Giu</th><th>Lug</th>
+                <th>Ago</th><th>Set</th><th>Ott</th><th>Nov</th><th>Dic</th>
+                <th style="min-width:42px">TOT</th>
+              </tr></thead>
+              <tbody id="cap-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><span class="card-title">Timeline Stream 2026</span></div>
+          <div class="card-bd" id="gantt"></div>
+        </div>
+      </div>
+
+      <!-- ═══ RESOURCES ═══ -->
+      <div class="view" id="view-resources">
+        <div style="display:flex;gap:16px;align-items:flex-start">
+          <div class="res-list stagger" id="res-list"></div>
+          <div style="flex:1;display:flex;flex-direction:column;gap:14px" id="res-detail">
+            <div class="empty">Seleziona una risorsa dalla lista →</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ ECONOMICS ═══ -->
+      <div class="view" id="view-economics">
+        <div class="metrics stagger" id="econ-kpis"></div>
+        <div class="card">
+          <div class="card-hd">
+            <span class="card-title">Analisi ROI per Stream</span>
+            <span class="card-sub">ordinato per ROI decrescente</span>
+          </div>
+          <div class="card-bd">
+            <div id="roi-chart"></div>
+            <div class="legend">
+              <div class="leg-item"><div class="leg-dot" style="background:var(--emerald)"></div>Revenue</div>
+              <div class="leg-item"><div class="leg-dot" style="background:var(--indigo)"></div>Cost Savings</div>
+              <div class="leg-item"><div class="leg-dot" style="background:var(--amber)"></div>Costo IT</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /main -->
+  </div><!-- /body -->
+</div><!-- /app -->
+
+<script>
+/* ══════════════════════════════════════════════════════════════════
+   DATA
+══════════════════════════════════════════════════════════════════ */
+const RES = [
+  {id:"r1",name:"Alessia Romani",   role:"Senior Developer",  skills:["React","Node.js","AWS"],                   sen:"Senior",rate:520,av:"AR",col:"#5c6ff5",hist:["CRM Refactoring","API Gateway v2","Mobile App 2023"]},
+  {id:"r2",name:"Marco Gentili",    role:"Tech Lead",          skills:["Java","Microservices","Azure"],             sen:"Lead",  rate:680,av:"MG",col:"#1ec97e",hist:["SAP Migration","Core Banking 2.0"]},
+  {id:"r3",name:"Sofia Ricci",      role:"Data Engineer",      skills:["Python","Data Engineering","ML/AI"],        sen:"Mid",   rate:440,av:"SR",col:"#f5aa3f",hist:["Data Lake Phase 1","Analytics Platform","AI Chatbot POC"]},
+  {id:"r4",name:"Luca Ferrara",     role:"DevOps Engineer",    skills:["DevOps","AWS","Azure"],                     sen:"Senior",rate:490,av:"LF",col:"#f3606b",hist:["CI/CD Revamp","Cloud Migration"]},
+  {id:"r5",name:"Elena Mancini",    role:"Business Analyst",   skills:["Business Analysis","Salesforce","Scrum"],  sen:"Senior",rate:410,av:"EM",col:"#9b6ef5",hist:["CRM Refactoring","ERP Upgrade","Customer Portal"]},
+  {id:"r6",name:"Davide Costa",     role:"Full Stack Dev",     skills:["React","Node.js","Python"],                 sen:"Mid",   rate:380,av:"DC",col:"#39b7e9",hist:["Customer Portal","Mobile App 2023"]},
+];
+
+const STREAMS = [
+  {id:"s1",name:"AI & Automation Platform",      status:"active",  bv:9,sf:8,risk:3,days:180,start:"2026-03-01",end:"2026-09-30",rev:1200000,sav:450000,
+   asgn:[{r:"r3",d:90,role:"Lead Data Engineer"},{r:"r1",d:60,role:"Frontend Dev"},{r:"r4",d:40,role:"DevOps"}],
+   epics:[{n:"ML Pipeline Core",d:60,s:"in-progress",a:"r3"},{n:"AI API Gateway",d:40,s:"in-progress",a:"r1"},{n:"Automation Dashboard",d:50,s:"planned",a:"r6"},{n:"MLOps Infrastructure",d:30,s:"planned",a:"r4"}]},
+
+  {id:"s2",name:"Core Banking Modernization",    status:"active",  bv:10,sf:9,risk:8,days:320,start:"2026-01-15",end:"2026-12-31",rev:3500000,sav:800000,
+   asgn:[{r:"r2",d:150,role:"Tech Lead"},{r:"r4",d:80,role:"DevOps"},{r:"r5",d:90,role:"BA"}],
+   epics:[{n:"Legacy API Decommission",d:80,s:"in-progress",a:"r2"},{n:"New Core Services",d:120,s:"planned",a:"r2"},{n:"Data Migration",d:70,s:"planned",a:"r3"},{n:"UAT & Go-Live",d:50,s:"planned",a:"r5"}]},
+
+  {id:"s3",name:"Customer Portal 2.0",           status:"active",  bv:7,sf:7,risk:4,days:120,start:"2026-04-01",end:"2026-08-31",rev:600000,sav:120000,
+   asgn:[{r:"r1",d:60,role:"Frontend Lead"},{r:"r6",d:70,role:"Full Stack"},{r:"r5",d:30,role:"BA"}],
+   epics:[{n:"UX Redesign",d:30,s:"completed",a:"r1"},{n:"Self-Service Features",d:50,s:"in-progress",a:"r6"},{n:"Mobile PWA",d:40,s:"planned",a:"r1"}]},
+
+  {id:"s4",name:"Security & Compliance (NIS2)",  status:"active",  bv:8,sf:6,risk:9,days:90,start:"2026-02-01",end:"2026-06-30",rev:0,sav:200000,
+   asgn:[{r:"r4",d:50,role:"DevSecOps"},{r:"r2",d:30,role:"Architect"}],
+   epics:[{n:"Vulnerability Assessment",d:25,s:"completed",a:"r4"},{n:"IAM Hardening",d:35,s:"in-progress",a:"r4"},{n:"Audit & Docs",d:30,s:"planned",a:"r5"}]},
+
+  {id:"s5",name:"ERP Analytics Module",          status:"planned", bv:6,sf:7,risk:5,days:100,start:"2026-07-01",end:"2026-10-31",rev:400000,sav:180000,
+   asgn:[{r:"r3",d:60,role:"Data Engineer"},{r:"r5",d:40,role:"BA"}],
+   epics:[{n:"KPI Framework",d:30,s:"planned",a:"r5"},{n:"Data Connectors",d:40,s:"planned",a:"r3"},{n:"Executive Dashboard",d:30,s:"planned",a:"r6"}]},
+];
+
+const S_COLS = ["#5c6ff5","#1ec97e","#39b7e9","#f3606b","#f5aa3f","#9b6ef5"];
+
+/* ══════════════════════════════════════════════════════════════════
+   HELPERS
+══════════════════════════════════════════════════════════════════ */
+const res  = id => RES.find(r=>r.id===id);
+const score= s  => Math.round((s.bv*.4 + s.sf*.35 + (10-s.risk)*.25)*10);
+const cost = s  => s.asgn.reduce((a,x)=>{ const r=res(x.r); return a+(r?r.rate*x.d:0); },0);
+const val  = s  => s.rev + s.sav;
+const roi  = s  => { const c=cost(s),v=val(s); return c ? Math.round((v-c)/c*100) : 0; };
+const fmt  = n  => n>=1e6 ? `€${(n/1e6).toFixed(1)}M` : `€${(n/1e3).toFixed(0)}K`;
+const sCol = v  => v>=75 ? "var(--emerald)" : v>=60 ? "var(--amber)" : "var(--rose)";
+
+function bClass(s){
+  const m={active:"b-active",planned:"b-planned","on-hold":"b-hold",completed:"b-completed","in-progress":"b-inprogress"};
+  return m[s]||"b-planned";
+}
+function eDotCol(s){ return {completed:"var(--emerald)","in-progress":"var(--indigo2)",planned:"var(--subtle)"}[s]||"var(--subtle)"; }
+function eBg(s)    { return {completed:"rgba(30,201,126,.07)","in-progress":"rgba(92,111,245,.07)",planned:"rgba(255,255,255,.02)"}[s]||"transparent"; }
+
+const av=(label,size,bg,border)=>`<div class="av" style="width:${size}px;height:${size}px;font-size:${Math.floor(size*.32)}px;background:${bg};${border?`border:2px solid ${border}`:''};">${label}</div>`;
+const metric=(label,value,sub,accent)=>`<div class="metric"><div class="m-label">${label}</div><div class="m-value" style="color:${accent}">${value}</div>${sub?`<div class="m-sub">${sub}</div>`:''}</div>`;
+const sbarHtml=(val,max,col)=>`<div class="sbar-wrap"><div class="sbar-bg"><div class="sbar-fill" style="width:${Math.min(val/max*100,100)}%;background:${col}"></div></div></div>`;
+
+/* ══════════════════════════════════════════════════════════════════
+   NAVIGATION
+══════════════════════════════════════════════════════════════════ */
+function nav(btn){
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const id = btn.dataset.view;
+  switchView(id);
+}
+function switchView(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+id).classList.add('active');
+  if(id==='portfolio') renderPortfolio();
+  if(id==='capacity')  renderCapacity();
+  if(id==='resources') renderResources();
+  if(id==='economics') renderEconomics();
+}
+function backToPortfolio(){
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelector('[data-view="portfolio"]').classList.add('active');
+  switchView('portfolio');
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   PORTFOLIO
+══════════════════════════════════════════════════════════════════ */
+function renderPortfolio(){
+  const sorted=[...STREAMS].sort((a,b)=>score(b)-score(a));
+  const totRev=STREAMS.reduce((a,s)=>a+val(s),0);
+  const totCost=STREAMS.reduce((a,s)=>a+cost(s),0);
+  const active=STREAMS.filter(s=>s.status==="active").length;
+  const avgRoi=Math.round(sorted.reduce((a,s)=>a+roi(s),0)/sorted.length);
+
+  document.getElementById('port-kpis').innerHTML=
+    metric("Stream attivi",active,`${STREAMS.length} totali`,"var(--indigo2)")+
+    metric("Valore atteso",fmt(totRev),"revenue + savings","var(--emerald)")+
+    metric("Costo pianificato",fmt(totCost),"risorse allocate","var(--amber)")+
+    metric("ROI medio",avgRoi+"%","media portfolio","var(--indigo2)");
+
+  document.getElementById('port-tbody').innerHTML=sorted.map((s,i)=>{
+    const sc=score(s), c=cost(s), r=roi(s);
+    const avStack=s.asgn.slice(0,3).map((a,idx)=>{
+      const rr=res(a.r);
+      return rr ? av(rr.av,26,rr.col,"var(--panel)") : '';
+    }).join('') + (s.asgn.length>3 ? av(`+${s.asgn.length-3}`,26,"var(--subtle)","var(--panel)") : '');
+
+    return `<tr class="click" onclick="showDetail('${s.id}')">
+      <td><span class="mono" style="color:var(--muted);font-weight:700;font-size:13px">${i+1}</span></td>
+      <td>
+        <div style="font-weight:700;font-size:13.5px;color:var(--text)">${s.name}</div>
+        <div class="mono" style="font-size:10px;color:var(--muted);margin-top:2px">${s.start} → ${s.end}</div>
+      </td>
+      <td><span class="badge ${bClass(s.status)}">${s.status}</span></td>
+      <td>
+        <div class="sbar-wrap">
+          <span class="sbar-num" style="color:${sCol(sc)}">${sc}</span>
+          ${sbarHtml(sc,100,sCol(sc))}
+        </div>
+      </td>
+      <td><span class="mono" style="font-weight:700;color:var(--emerald)">${fmt(val(s))}</span></td>
+      <td><span class="mono" style="font-weight:600;color:var(--amber)">${fmt(c)}</span></td>
+      <td><span class="mono" style="font-weight:700;color:${r>200?"var(--emerald)":r>50?"var(--indigo2)":"var(--muted)"}">${r}%</span></td>
+      <td><div class="avstack">${avStack}</div></td>
+      <td>
+        <button onclick="event.stopPropagation();showDetail('${s.id}')"
+          style="background:var(--panel2);border:1px solid var(--border);border-radius:6px;padding:4px 10px;cursor:pointer;font-size:11px;font-weight:700;color:var(--indigo2);font-family:var(--sans);transition:background .15s"
+          onmouseover="this.style.background='var(--border)'" onmouseout="this.style.background='var(--panel2)'">
+          Dettaglio →
+        </button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   STREAM DETAIL
+══════════════════════════════════════════════════════════════════ */
+function showDetail(sid){
+  const s=STREAMS.find(x=>x.id===sid);
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-detail').classList.add('active');
+
+  const sc=score(s), c=cost(s), r=roi(s);
+
+  const epicHtml=s.epics.map(e=>{
+    const rr=res(e.a);
+    return `<div class="epic" style="background:${eBg(e.s)}">
+      <div class="epic-dot" style="background:${eDotCol(e.s)}"></div>
+      <span class="epic-name">${e.n}</span>
+      <span class="epic-days">${e.d}gg</span>
+      <span class="badge ${bClass(e.s)}" style="margin:0 4px">${e.s}</span>
+      ${rr?`<div class="flex-c gap6">${av(rr.av,22,rr.col,'')}
+        <span style="font-size:10.5px;color:var(--muted);font-weight:600">${rr.name.split(' ')[0]}</span></div>`:''}
+    </div>`;
+  }).join('');
+
+  const asgnHtml=s.asgn.map(a=>{
+    const rr=res(a.r); if(!rr) return '';
+    const ac=rr.rate*a.d;
+    return `<div class="flex-c gap10" style="padding:9px 0;border-bottom:1px solid var(--border)">
+      ${av(rr.av,34,rr.col,'')}
+      <div style="flex:1">
+        <div style="font-weight:700;font-size:13px">${rr.name}</div>
+        <div style="font-size:11px;color:var(--muted)">${a.role}</div>
+      </div>
+      <div style="text-align:right">
+        <div class="mono" style="font-weight:700;color:var(--amber);font-size:12px">${fmt(ac)}</div>
+        <div class="mono" style="font-size:10px;color:var(--muted)">${a.d}gg × €${rr.rate}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  const bars=[
+    ["Business Value",  s.bv,   10,"var(--emerald)"],
+    ["Strategic Fit",   s.sf,   10,"var(--indigo2)"],
+    ["Risk (inverso)", 10-s.risk,10,"var(--amber)"],
+  ].map(([l,v,m,col])=>`
+    <div class="flex-c gap10" style="margin-bottom:10px">
+      <span style="width:120px;font-size:11.5px;font-weight:600;color:var(--muted);flex-shrink:0">${l}</span>
+      <div class="sbar-bg" style="flex:1;height:5px"><div class="sbar-fill" style="width:${v/m*100}%;background:${col}"></div></div>
+      <span class="mono" style="font-weight:700;font-size:12px;color:${col};width:18px;text-align:right">${v}</span>
+    </div>`).join('');
+
+  document.getElementById('detail-root').innerHTML=`
+    <div class="det-hd">
+      <div style="flex:1;min-width:200px">
+        <div class="det-title">${s.name}</div>
+        <div class="det-meta">
+          <span class="badge ${bClass(s.status)}">${s.status}</span>
+          <span class="mono" style="font-size:11px;color:var(--muted)">${s.start} → ${s.end}</span>
+        </div>
+      </div>
+      <div class="score-pill">
+        <div class="sp-label">Priority Score</div>
+        <div class="sp-val">${sc}</div>
+      </div>
+    </div>
+
+    <div class="metrics stagger" style="margin-bottom:18px">
+      ${metric("Revenue Impact",fmt(s.rev),"","var(--emerald)")}
+      ${metric("Cost Reduction",fmt(s.sav),"","var(--indigo2)")}
+      ${metric("Costo Risorse",fmt(c),"","var(--amber)")}
+      ${metric("ROI",r+"%","",r>200?"var(--emerald)":"var(--indigo2)")}
+      ${metric("GG stimate",s.days,"totali","var(--violet)")}
+    </div>
+
+    <div class="det-cols">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card">
+          <div class="card-hd"><span class="card-title">Score Breakdown</span></div>
+          <div class="card-bd">${bars}</div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><span class="card-title">Risorse Assegnate</span></div>
+          <div class="card-bd">${asgnHtml}</div>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-hd"><span class="card-title">Epic Breakdown</span></div>
+          <div class="card-bd">${epicHtml}</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   CAPACITY
+══════════════════════════════════════════════════════════════════ */
+const MONTHS=["Mar","Apr","Mag","Giu","Lug","Ago","Set","Ott","Nov","Dic"];
+const MONTH_IDX={Mar:2,Apr:3,Mag:4,Giu:5,Lug:6,Ago:7,Set:8,Ott:9,Nov:10,Dic:11};
+
+function monthLoad(rid, mIdx){
+  return STREAMS.reduce((acc,s)=>{
+    const a=s.asgn.find(x=>x.r===rid); if(!a) return acc;
+    const st=new Date(s.start), en=new Date(s.end);
+    const mStart=new Date(2026,mIdx,1), mEnd=new Date(2026,mIdx+1,0);
+    if(mStart>en||mEnd<st) return acc;
+    // count months the stream spans to distribute days
+    let cnt=0;
+    for(let d=new Date(st.getFullYear(),st.getMonth(),1); d<=en; d.setMonth(d.getMonth()+1)) cnt++;
+    return acc + Math.round(a.d/(cnt||1));
+  },0);
+}
+
+function renderCapacity(){
+  document.getElementById('cap-tbody').innerHTML=RES.map(r=>{
+    let total=0;
+    const cells=MONTHS.map(m=>{
+      const ld=monthLoad(r.id, MONTH_IDX[m]);
+      total+=ld;
+      const cls=ld===0?"c-nil":ld>18?"c-over":ld>11?"c-warn":"c-ok";
+      return `<td class="cap-cell ${cls}">${ld||'—'}</td>`;
+    }).join('');
+    const overload=total>160;
+    return `<tr>
+      <td style="padding:9px 14px">
+        <div class="flex-c gap8">
+          ${av(r.av,26,r.col,'')}
+          <div>
+            <div style="font-size:12px;font-weight:700">${r.name.split(' ')[0]}</div>
+            <div style="font-size:10px;color:var(--muted)">${r.role}</div>
+          </div>
+        </div>
+      </td>
+      ${cells}
+      <td class="cap-cell" style="color:${overload?"var(--rose)":"var(--emerald)"};font-weight:800">${total}</td>
+    </tr>`;
+  }).join('');
+
+  // Gantt
+  const RS=new Date('2026-01-01').getTime(), RE=new Date('2026-12-31').getTime(), RNG=RE-RS;
+  document.getElementById('gantt').innerHTML=STREAMS.map((s,i)=>{
+    const st=new Date(s.start).getTime(), en=new Date(s.end).getTime();
+    const left=Math.max(0,(st-RS)/RNG*100).toFixed(1);
+    const w=Math.min(100-left,(en-st)/RNG*100).toFixed(1);
+    return `<div class="gantt-row">
+      <div class="gantt-lbl">${s.name}</div>
+      <div class="gantt-track">
+        <div class="gantt-bar" style="left:${left}%;width:${w}%;background:${S_COLS[i%S_COLS.length]};opacity:.82">
+          <span>${s.days}gg</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('') +
+  `<div class="flex-c" style="margin-top:5px;padding-left:185px">
+    <div class="gantt-mos" style="flex:1">
+      ${["Gen","Feb","Mar","Apr","Mag","Giu","Lug","Ago","Set","Ott","Nov","Dic"].map(m=>`<span>${m}</span>`).join('')}
+    </div>
+  </div>`;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   RESOURCES
+══════════════════════════════════════════════════════════════════ */
+function totalLoad(rid){ return STREAMS.reduce((a,s)=>{ const x=s.asgn.find(a2=>a2.r===rid); return a+(x?x.d:0); },0); }
+
+function renderResources(){
+  document.getElementById('res-list').innerHTML=RES.map(r=>{
+    const ld=totalLoad(r.id);
+    const pct=Math.min(ld/220*100,100).toFixed(0);
+    const ov=ld>160;
+    return `<div class="res-card" id="rc-${r.id}" onclick="selectRes('${r.id}')">
+      <div class="flex-c gap8">
+        ${av(r.av,34,r.col,'')}
+        <div style="flex:1">
+          <div class="r-name">${r.name}</div>
+          <div class="r-role">${r.role}</div>
+        </div>
+        <div style="text-align:right">
+          <div class="load-v">${ld}gg</div>
+          <div style="font-size:10px;color:var(--muted)">allocati</div>
+        </div>
+      </div>
+      <div class="sbar-bg" style="margin-top:9px;height:4px">
+        <div class="sbar-fill" style="width:${pct}%;background:${ov?"var(--rose)":"var(--emerald)"}"></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function selectRes(rid){
+  document.querySelectorAll('.res-card').forEach(c=>c.classList.remove('sel'));
+  document.getElementById('rc-'+rid).classList.add('sel');
+  const r=res(rid);
+  const ld=totalLoad(rid);
+  const myStreams=STREAMS.filter(s=>s.asgn.some(a=>a.r===rid));
+
+  const streamRows=myStreams.map(s=>{
+    const a=s.asgn.find(x=>x.r===rid);
+    return `<div class="flex-c gap8" style="padding:8px 0;border-bottom:1px solid var(--border)">
+      <div style="width:7px;height:7px;border-radius:50%;background:${s.status==='active'?"var(--emerald)":"var(--amber)"};flex-shrink:0"></div>
+      <div style="flex:1;font-size:13px;font-weight:600">${s.name}</div>
+      <span class="badge b-planned mono">${a.d}gg</span>
+      <span class="mono" style="font-weight:700;color:var(--amber);font-size:12px">${fmt(r.rate*a.d)}</span>
+    </div>`;
+  }).join('');
+
+  const aiMsg=ld>160
+    ? `⚠️ <strong>${r.name}</strong> è in overload (<strong>${ld}gg</strong> allocati). Valutare redistribuzione su stream a bassa priorità o inserimento di un backup con skill <strong>${r.skills[0]}</strong>.`
+    : `<strong>${r.name}</strong> ha ancora capacità disponibile (<strong>${ld}gg</strong> allocati). Profilo ideale per nuovi stream <strong>${r.skills[0]}</strong> in base allo storico su: ${r.hist.join(', ')}.`;
+
+  document.getElementById('res-detail').innerHTML=`
+    <div class="card">
+      <div class="card-bd">
+        <div class="flex-c gap10" style="margin-bottom:14px">
+          ${av(r.av,50,r.col,'')}
+          <div>
+            <div style="font-family:var(--display);font-weight:800;font-size:17px">${r.name}</div>
+            <div style="color:var(--muted);font-size:12.5px">${r.role} · ${r.sen}</div>
+            <div class="mono" style="color:var(--emerald);font-weight:700;font-size:12px;margin-top:2px">€${r.rate}/gg</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap">${r.skills.map(s=>`<span class="badge b-skill">${s}</span>`).join('')}</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><span class="card-title">Storico Progetti</span></div>
+      <div class="card-bd" style="display:flex;gap:6px;flex-wrap:wrap">${r.hist.map(h=>`<span class="badge b-hist">${h}</span>`).join('')}</div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><span class="card-title">Allocazioni Correnti</span></div>
+      <div class="card-bd">${streamRows||'<div class="empty" style="height:60px">Nessuna allocazione attiva</div>'}</div>
+    </div>
+    <div class="ai-card">
+      <div class="ai-lbl"><span style="font-size:14px">✦</span>AI Suggestion</div>
+      <div class="ai-txt">${aiMsg}</div>
+    </div>`;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   ECONOMICS
+══════════════════════════════════════════════════════════════════ */
+function renderEconomics(){
+  const sorted=[...STREAMS].sort((a,b)=>roi(b)-roi(a));
+  const totRev=STREAMS.reduce((a,s)=>a+s.rev,0);
+  const totSav=STREAMS.reduce((a,s)=>a+s.sav,0);
+  const totCost=STREAMS.reduce((a,s)=>a+cost(s),0);
+  const net=totRev+totSav-totCost;
+
+  document.getElementById('econ-kpis').innerHTML=
+    metric("Revenue atteso",fmt(totRev),"","var(--emerald)")+
+    metric("Cost Savings",fmt(totSav),"","var(--indigo2)")+
+    metric("Costo IT totale",fmt(totCost),"","var(--amber)")+
+    metric("Valore netto",fmt(net),"",net>0?"var(--emerald)":"var(--rose)");
+
+  const maxV=Math.max(...sorted.map(s=>val(s)));
+  document.getElementById('roi-chart').innerHTML=sorted.map((s,i)=>{
+    const c=cost(s), r=roi(s);
+    const revW=(s.rev/maxV*100).toFixed(1);
+    const savW=(s.sav/maxV*100).toFixed(1);
+    const cstW=(c/maxV*100).toFixed(1);
+    const rc=r>200?"var(--emerald)":r>50?"var(--indigo2)":"var(--amber)";
+    return `<div class="roi-row">
+      <div class="roi-lbl">${s.name}</div>
+      <div class="roi-bars">
+        <div class="roi-bar" style="width:${revW}%;background:var(--emerald);opacity:.8" title="Revenue: ${fmt(s.rev)}"></div>
+        <div class="roi-bar" style="width:${savW}%;background:var(--indigo);opacity:.8" title="Savings: ${fmt(s.sav)}"></div>
+        <div class="roi-bar" style="width:${cstW}%;background:var(--amber);opacity:.8" title="Costo: ${fmt(c)}"></div>
+      </div>
+      <div class="roi-val" style="color:${rc}">ROI ${r}%</div>
+    </div>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   BOOT
+══════════════════════════════════════════════════════════════════ */
+renderPortfolio();
+</script>
+</body>
+</html>
